@@ -82,12 +82,13 @@ export function Today({ m, g }: { m: Model; g: Gamify }) {
               type="button"
               className={`btn sm grow ${noSpendToday ? 'primary' : 'secondary'}`}
               aria-pressed={noSpendToday}
+              aria-label={noSpendToday ? 'No-spend day logged. Tap to undo.' : 'Log today as a no-spend day'}
               onClick={async () => {
                 const on = await repo.toggleNoSpend(d);
                 if (on) toast(g.noSpend + 1 > 1 ? `No-spend streak: ${g.noSpend + 1} days` : 'No-spend day logged');
               }}
             >
-              <CircleCheck size={18} /> {noSpendToday ? 'No-spend day' : 'Spent nothing'}
+              <CircleCheck size={18} /> {noSpendToday ? 'No-spend day' : `Spent ${Money.format(0, m.currency, { whole: true })}`}
             </button>
           )}
         </div>

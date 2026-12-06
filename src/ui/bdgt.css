@@ -236,3 +236,8 @@
 .add-screen .qp { min-height: 44px; padding: 5px 12px; }
 .cat-pick.more { color: var(--muted); }
 .add-screen .key.save { height: auto; }
+
+/* Buttons never wrap; side-by-side small buttons share the row evenly. */
+.btn { white-space: nowrap; }
+.btn.sm { padding: 0 12px; gap: 6px; }
+.row > .btn.grow { min-width: 0; flex: 1 1 0; overflow: hidden; text-overflow: ellipsis; }
