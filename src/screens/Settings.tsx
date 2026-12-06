@@ -77,7 +77,7 @@ function Home({ m }: { m: Model }) {
       </section>
       <section className="s-group">
         <div className="card flush">
-          <IRow to="settings/general" icon={<CalendarClock />} label="Currency, payday, income" value={`${m.currency} · ${ordinal(m.startDay)}`} />
+          <IRow to="settings/general" icon={<CalendarClock />} label="Payday & income" value={`${m.currency} · ${ordinal(m.startDay)}`} />
           <IRow to="settings/quick" icon={<Star />} label="Quick payees" value={m.quickPayees.length} />
           <IRow to="settings/rules" icon={<ListFilter />} label="Category rules" value={m.rules.length} />
           <IRow to="wishlist" icon={<Hourglass />} label="Wishlist" value={m.wishes.filter((w) => w.status === 'waiting').length} />
@@ -111,7 +111,7 @@ function Home({ m }: { m: Model }) {
           >
             <Database size={20} /><span className="grow">Export transactions (CSV)</span>
           </button>
-          {m.transactions.length === 0 && (
+          {m.transactions.length === 0 && m.accounts.length === 0 && (
             <button type="button" className="list-row s-action" onClick={() => repo.loadDemo().then(() => go(''))}>
               <Sparkles size={20} /><span className="grow">Load demo data</span>
             </button>
@@ -564,7 +564,7 @@ function General({ m }: { m: Model }) {
       <Header backTo="settings" backLabel="Settings" title="Money basics" />
       <section className="s-group">
         <div className="card flush">
-          <Picker label="Currency" value={s.currency} onChange={(v) => repo.updateSettings({ currency: v })} options={CURRENCIES.map((c) => ({ value: c, label: `${c} ${Money.symbol(c)}` }))} />
+          <Picker label="Currency" value={s.currency} onChange={(v) => repo.updateSettings({ currency: v })} options={CURRENCIES.map((c) => ({ value: c, label: Money.symbol(c) === c ? c : `${c} ${Money.symbol(c)}` }))} />
           <Picker label="Payday" sub="Budget periods start on this day" value={String(s.monthStartDay)} onChange={(v) => repo.updateSettings({ monthStartDay: Number(v) })} options={Array.from({ length: 31 }, (_, i) => ({ value: String(i + 1), label: ordinal(i + 1) }))} />
           <div className="list-row s-row"><span className="grow">Monthly income<div className="s-sub">Take-home, for budgets and hours of work</div></span><span className="s-num"><MoneyInput value={s.income} label="Monthly income" placeholder="0" onCommit={(v) => repo.updateSettings({ income: v })} /><span className="s-unit">{Money.symbol(m.currency)}</span></span></div>
           <div className="list-row s-row"><span className="grow">Work hours a month</span><span className="s-num"><NumInput value={s.hoursPerMonth} label="Work hours a month" center onCommit={(v) => v && v > 0 && repo.updateSettings({ hoursPerMonth: v })} /><span className="s-unit">h</span></span></div>

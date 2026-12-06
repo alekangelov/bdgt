@@ -266,7 +266,7 @@ export function PaceBar(props: { value: number; pace?: number; over?: boolean; l
   const v = Math.max(0, Math.min(1, props.value));
   return (
     <div className={`pbar${props.over ? ' over' : ''}`} role="meter" aria-label={props.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(props.value * 100)}>
-      <i style={{ transform: `scaleX(${v})`, animationDelay: props.delay ? `${props.delay}ms` : undefined }} />
+      <i style={{ right: `${(1 - v) * 100}%`, animationDelay: props.delay ? `${props.delay}ms` : undefined }} />
       {props.pace !== undefined && props.pace > 0 && props.pace < 1 && <b style={{ left: `${props.pace * 100}%` }} aria-hidden="true" />}
     </div>
   );

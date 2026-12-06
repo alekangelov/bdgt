@@ -70,3 +70,10 @@ test('suggested limits follow 50/30/20 and shares', async () => {
   const s = suggestLimits(200000, [{ id: 'rent', group: 'needs', share: 0.6 }, { id: 'food', group: 'needs', share: 0.4 }, { id: 'fun', group: 'wants', share: 1 }, { id: 'save', group: 'savings', share: 1 }, { id: 'sal', group: 'income', share: 0 }]);
   expect(s).toEqual({ rent: 60000, food: 40000, fun: 60000, save: 40000 });
 });
+
+test('suggested limits never exceed income', async () => {
+  const { suggestLimits } = await import('./budget');
+  const { SEED_CATEGORIES } = await import('../db/seed');
+  const s = suggestLimits(260000, SEED_CATEGORIES.map(([id, , , group, share]) => ({ id, group, share: share ?? 0 })));
+  expect(Object.values(s).reduce((a, b) => a + b, 0)).toBe(260000);
+});

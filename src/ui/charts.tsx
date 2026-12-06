@@ -155,10 +155,12 @@ export function Ring(props: { value: number; size?: number; stroke?: number; lab
     <div style={{ position: 'relative', width: size, height: size, flex: 'none' }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={props.label} style={{ transform: 'rotate(-90deg)' }}>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--surface2)" strokeWidth={sw} />
-        <circle
-          cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--accent)" strokeWidth={sw} strokeLinecap="round"
-          strokeDasharray={`${c * v} ${c}`}
-        />
+        {v > 0.005 && (
+          <circle
+            cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--accent)" strokeWidth={sw} strokeLinecap="round"
+            strokeDasharray={`${c * v} ${c}`}
+          />
+        )}
       </svg>
       {props.children && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}>{props.children}</div>}
     </div>
@@ -166,7 +168,7 @@ export function Ring(props: { value: number; size?: number; stroke?: number; lab
 }
 
 /** `slots` reserves room for that many bars (right-aligned), so a short history doesn't draw one huge bar. */
-export function BarChart(props: { values: number[]; labels: string[]; target?: number; label: string; height?: number; annotations?: string[]; slots?: number }) {
+export function BarChart(props: { values: number[]; labels: string[]; target?: number; label: string; height?: number; annotations?: string[]; slots?: number; highlight?: number }) {
   const h = props.height ?? 110;
   const max = Math.max(1, props.target ?? 0, ...props.values) * (props.annotations ? 1.3 : 1.1);
   const n = props.values.length;
@@ -179,7 +181,7 @@ export function BarChart(props: { values: number[]; labels: string[]; target?: n
     <svg className="chart" viewBox={`0 -6 ${W} ${h + 26}`} width="100%" role="img" aria-label={props.label}>
       {props.values.map((v, i) => {
         const bh = (v / max) * h;
-        return <rect key={i} className="grow-up" style={{ animationDelay: `${i * 40}ms` }} x={x0 + i * (bw + gap)} y={h - bh} width={bw} height={Math.max(bh, 1)} rx={4} fill={i === n - 1 ? 'var(--accent)' : 'var(--surface3)'} />;
+        return <rect key={i} className="grow-up" style={{ animationDelay: `${i * 40}ms` }} x={x0 + i * (bw + gap)} y={h - bh} width={bw} height={Math.max(bh, 1)} rx={4} fill={i === (props.highlight ?? n - 1) ? 'var(--accent)' : 'var(--surface3)'} />;
       })}
       {ty !== undefined && <line x1={0} x2={W} y1={ty} y2={ty} stroke="var(--muted)" strokeDasharray="4 4" />}
       {props.labels.map((l, i) => (

@@ -367,15 +367,11 @@ input[type='date'].input { font-weight: 500; }
 .onb-welcome { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding-bottom: 40px; }
 .onb-wordmark { margin: 0; font-family: var(--font-display); font-size: 84px; font-weight: 800; letter-spacing: -0.05em; line-height: 0.9; }
 .onb-lede { margin: 0; font-size: 19px; line-height: 1.4; color: var(--muted); max-width: 30ch; text-wrap: pretty; }
-.onb-mark { display: flex; align-items: center; gap: 5px; height: 56px; }
-.onb-mark i { display: block; width: 12px; border-radius: 4px; background: var(--accent); transform-origin: center; animation: grow-up 700ms var(--ease-out) both; }
-.onb-mark i:nth-child(1), .onb-mark i:nth-child(5) { height: 24px; }
-.onb-mark i:nth-child(2), .onb-mark i:nth-child(4) { height: 44px; }
-.onb-mark i:nth-child(3) { height: 8px; width: 28px; }
-.onb-mark i:nth-child(2) { animation-delay: 60ms; }
-.onb-mark i:nth-child(3) { animation-delay: 120ms; }
-.onb-mark i:nth-child(4) { animation-delay: 180ms; }
-.onb-mark i:nth-child(5) { animation-delay: 240ms; }
+.onb-mark { display: flex; align-items: flex-end; gap: 7px; height: 56px; }
+.onb-mark i { display: block; width: 16px; border-radius: 5px; background: var(--accent); transform-origin: bottom; animation: grow-up 700ms var(--ease-out) backwards; }
+.onb-mark i:nth-child(1) { height: 24px; }
+.onb-mark i:nth-child(2) { height: 38px; animation-delay: 80ms; }
+.onb-mark i:nth-child(3) { height: 54px; animation-delay: 160ms; }
 
 .onb-choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .onb-pick {

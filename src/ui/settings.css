@@ -79,7 +79,7 @@
 
 /* ---------- exercise editor ---------- */
 .s-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.s-chips .chip-btn { min-height: 36px; text-transform: capitalize; }
+.s-chips .chip-btn { min-height: 36px; }
 
 /* ---------- data ---------- */
 .s-msg { padding: 0 16px; text-align: center; }

@@ -1,8 +1,7 @@
 import { CalendarDays, ClipboardPaste, Delete, Landmark, Wallet } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { applyRules } from '../domain/csv';
 import { addDays, fmtRelDay, type ISODate } from '../domain/dates';
-import { centsToKeypad, type Key, keypadCents, orderCategories, parseClip, parseQuery, payeeSuggestions, type Prefill, pressKey, recentCategories, transferCategory } from '../domain/entry';
+import { centsToKeypad, guessCategory, type Key, keypadCents, orderCategories, parseClip, parseQuery, payeeSuggestions, type Prefill, pressKey, recentCategories, transferCategory } from '../domain/entry';
 import { normPayee } from '../domain/ledger';
 import { Money } from '../domain/money';
 import type { QuickPayee, Transaction } from '../domain/types';
@@ -80,8 +79,7 @@ export function Add({ m }: { m: Model }) {
   const hints = useMemo(() => (payee.trim() && payeeFocus ? payeeSuggestions(m.transactions, payee, 4).filter((h) => normPayee(h.payee) !== normPayee(payee) || h.payee !== payee) : []), [m.transactions, payee, payeeFocus]);
   useEffect(() => {
     if (catTouched || mode === 'transfer' || !payee.trim()) return;
-    const h = payeeSuggestions(m.transactions, payee, 1)[0];
-    const guess = (h && normPayee(h.payee) === normPayee(payee) ? h.categoryId : undefined) ?? applyRules(payee, m.rules);
+    const guess = guessCategory(payee, m.transactions, m.rules);
     const g = guess ? m.catIndex.get(guess) : undefined;
     if (g && !g.archived && (mode === 'income' ? g.group === 'income' : g.group === 'needs' || g.group === 'wants')) setCatId(g.id);
   }, [payee, catTouched, mode, m.transactions, m.rules, m.catIndex]);

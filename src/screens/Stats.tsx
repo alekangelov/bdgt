@@ -43,6 +43,8 @@ export function Stats({ m, g, path }: { m: Model; g: Gamify; path: string[] }) {
 }
 
 const fmtC = (m: Model) => (v: number) => Money.format(v, m.currency, { whole: 'always', compact: true });
+/** Axis labels: no symbol, they must fit in 36px. */
+const fmtAxis = (m: Model) => (v: number) => Money.format(v, m.currency, { whole: 'always', compact: true, bare: true });
 
 function Overview({ m }: { m: Model }) {
   const hist = useMemo(() => history(m.transactions, m.catIndex, m.period, m.startDay, 6), [m.transactions, m.catIndex, m.period, m.startDay]);
@@ -86,7 +88,7 @@ function Overview({ m }: { m: Model }) {
             <span><i style={{ background: 'var(--accent)' }} />Spending</span>
           </div>
         </div>
-        <PairBars a={hist.map((h) => h.income)} b={hist.map((h) => h.spend)} labels={hist.map((h) => monthShort(h.period.end))} label="Income versus spending per period" format={fmt} />
+        <PairBars a={hist.map((h) => h.income)} b={hist.map((h) => h.spend)} labels={hist.map((h) => monthShort(h.period.end))} label="Income versus spending per period" format={fmtAxis(m)} />
         <div className="grid3" style={{ marginTop: 12 }}>
           <Stat v={<Amount c={cur.spend} currency={m.currency} whole="always" />} k="Spent now" />
           <Stat v={cur.rate !== undefined ? `${Math.round(cur.rate * 100)}%` : '—'} k="Saving rate" />
@@ -102,7 +104,7 @@ function Overview({ m }: { m: Model }) {
         <div className="safe-num" style={{ fontSize: 36, marginBottom: 10 }}>
           <Amount c={nwNow.net} currency={m.currency} whole="always" count />
         </div>
-        {nw.length > 1 && <LineChart line={nw.map((p, i) => ({ x: i, y: p.net / 100 }))} label="Net worth by month" format={(v) => fmt(v * 100)} leftLabel={monthShort(nw[0]!.date)} rightLabel="Now" />}
+        {nw.length > 1 && <LineChart line={nw.map((p, i) => ({ x: i, y: p.net / 100 }))} label="Net worth by month" format={(v) => fmtAxis(m)(v * 100)} leftLabel={monthShort(nw[0]!.date)} rightLabel="Now" />}
         <div className="grid2" style={{ marginTop: 10 }}>
           <Stat v={<Amount c={nwNow.assets} currency={m.currency} whole="always" />} k="Assets" />
           <Stat v={<Amount c={-nwNow.debts} currency={m.currency} whole="always" />} k="Debts" />
@@ -129,7 +131,7 @@ function Overview({ m }: { m: Model }) {
           <div className="eyebrow">Spend by weekday</div>
           <span className="small muted">12-week average</span>
         </div>
-        <BarChart values={week} labels={DOW_SHORT.map((d) => d[0]!)} label="Average spend by weekday" annotations={week.map((v) => (v ? fmt(v) : ''))} />
+        <BarChart values={week} highlight={week.indexOf(Math.max(...week))} labels={DOW_SHORT.map((d) => d[0]!)} label="Average spend by weekday" annotations={week.map((v) => (v ? fmt(v) : ''))} />
         {week.some((v) => v > 0) && (
           <div className="small muted" style={{ marginTop: 8 }}>
             {DOW_SHORT[week.indexOf(Math.max(...week))]}s cost the most.

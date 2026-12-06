@@ -75,7 +75,7 @@ export function Today({ m, g }: { m: Model; g: Gamify }) {
         </div>
         <div className="row" style={{ marginTop: 14 }}>
           <button type="button" className="btn secondary sm grow" onClick={() => setAfford(true)}>
-            <Scale size={18} /> Can I afford it?
+            <Scale size={18} /> Afford it?
           </button>
           {s.spentToday <= 0 && (
             <button
@@ -87,7 +87,7 @@ export function Today({ m, g }: { m: Model; g: Gamify }) {
                 if (on) toast(g.noSpend + 1 > 1 ? `No-spend streak: ${g.noSpend + 1} days` : 'No-spend day logged');
               }}
             >
-              <CircleCheck size={18} /> {noSpendToday ? 'No-spend day' : 'No spend today'}
+              <CircleCheck size={18} /> {noSpendToday ? 'No-spend day' : 'Spent nothing'}
             </button>
           )}
         </div>
@@ -131,7 +131,7 @@ function WeekStrip({ m }: { m: Model }) {
           return (
             <div key={d} className={`wbar ${cls}${d === m.today ? ' today' : ''}`} title={`${fmtDay(d)}: ${Money.format(v, m.currency)}`}>
               <div className="wbar-col">
-                {!future && v > 0 && <i style={{ transform: `scaleY(${Math.max(0.04, v / max)})` }} />}
+                {!future && v > 0 && <i style={{ top: `${(1 - Math.max(0.04, v / max)) * 100}%` }} />}
                 <u style={{ bottom: `${(budget / max) * 100}%`, borderTop: '1.5px dashed var(--muted)' }} />
               </div>
               <span className={`wbar-dot${ns ? '' : ' off'}`} aria-label={ns ? 'No-spend day' : undefined} />

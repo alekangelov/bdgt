@@ -101,7 +101,7 @@ export function Onboarding() {
 
       {step === 'welcome' && (
         <div className="onb-welcome" key="welcome">
-          <div className="onb-mark" aria-hidden="true"><i /><i /><i /><i /><i /></div>
+          <div className="onb-mark" aria-hidden="true"><i /><i /><i /></div>
           <h1 className="onb-wordmark">bdgt</h1>
           <p className="onb-lede">How much you can spend today. Whether the month is on track. Whether you’re getting richer. Five seconds, on your phone only.</p>
           <div className="onb-actions">
@@ -117,7 +117,7 @@ export function Onboarding() {
           <p className="onb-sub">Budgets run from payday to payday, so “days left” means something.</p>
           <div className="card stack">
             <div className="eyebrow">Currency</div>
-            <Chips label="Currency" value={currency} onChange={setCurrency} options={CURRENCIES.map((c) => ({ value: c, label: `${c} ${Money.symbol(c)}` }))} />
+            <Chips label="Currency" value={currency} onChange={setCurrency} options={CURRENCIES.map((c) => ({ value: c, label: Money.symbol(c) === c ? c : `${c} ${Money.symbol(c)}` }))} />
           </div>
           <div className="card stack">
             <div className="eyebrow">Paid on the</div>

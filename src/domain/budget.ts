@@ -149,7 +149,14 @@ export function suggestLimits(income: Cents, cats: { id: string; group: Category
   for (const g of ['needs', 'wants', 'savings'] as const) {
     const gc = cats.filter((c) => c.group === g && c.share > 0);
     const sum = gc.reduce((s, c) => s + c.share, 0);
-    for (const c of gc) out[c.id] = Math.round((split[g] * c.share) / sum / 1000) * 1000;
+    let used = 0;
+    for (const c of gc) {
+      out[c.id] = Math.floor((split[g] * c.share) / sum / 1000) * 1000;
+      used += out[c.id]!;
+    }
+    // The rounding leftover goes to the biggest slice, so the group adds up exactly.
+    const big = [...gc].sort((a, b) => b.share - a.share)[0];
+    if (big) out[big.id]! += split[g] - used;
   }
   return out;
 }

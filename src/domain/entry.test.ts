@@ -50,3 +50,13 @@ test('transfer category and grid order', async () => {
   expect(transferCategory('credit', cats)).toBeUndefined();
   expect(orderCategories(cats.slice(0, 2), ['fun']).map((c) => c.id)).toEqual(['fun', 'food']);
 });
+
+test('guessCategory: rules, exact payee, then contained payee', async () => {
+  const { guessCategory } = await import('./entry');
+  const txs = [tx('2026-12-01', -100, 'groceries', { payee: 'Lidl' }), tx('2026-12-02', -100, 'fuel', { payee: 'Lidl Fuel' })];
+  expect(guessCategory('LIDL 123 BRATISLAVA', txs, [])).toBe('groceries');
+  expect(guessCategory('LIDL FUEL 9', txs, [])).toBe('fuel');
+  expect(guessCategory('Lidl', txs, [{ contains: 'lidl', categoryId: 'x' }])).toBe('x');
+  expect(guessCategory('Tesco', txs, [])).toBeUndefined();
+  expect(guessCategory('Lidlx', txs, [])).toBeUndefined();
+});

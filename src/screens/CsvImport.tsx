@@ -1,9 +1,8 @@
 import { FileUp } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { applyRules, buildRows, DATE_FORMATS, type DateFormat, guessMapping, headerSignature, type Mapping, markDuplicates, parseCSV } from '../domain/csv';
+import { buildRows, DATE_FORMATS, type DateFormat, guessMapping, headerSignature, type Mapping, markDuplicates, parseCSV } from '../domain/csv';
 import { fmtDay } from '../domain/dates';
-import { payeeSuggestions } from '../domain/entry';
-import { normPayee } from '../domain/ledger';
+import { guessCategory } from '../domain/entry';
 import { Money } from '../domain/money';
 import { go } from '../router';
 import { repo } from '../store';
@@ -46,12 +45,7 @@ export function CsvImport({ m }: { m: Model }) {
   // Category guesses: rules first, then the payee's history.
   const guesses = useMemo(
     () =>
-      built.rows.map((r) => {
-        const rule = applyRules(r.payee, m.rules);
-        if (rule) return rule;
-        const h = payeeSuggestions(m.transactions, r.payee, 1)[0];
-        return h && normPayee(h.payee) === normPayee(r.payee) ? h.categoryId : undefined;
-      }),
+      built.rows.map((r) => guessCategory(r.payee, m.transactions, m.rules)),
     [built.rows, m.rules, m.transactions],
   );
 

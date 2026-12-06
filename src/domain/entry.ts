@@ -134,3 +134,28 @@ export function orderCategories(cats: Category[], recent: string[]): Category[] 
   const rank = new Map(recent.map((id, i) => [id, i]));
   return [...cats].sort((a, b) => (rank.get(a.id) ?? 1e6 + (a.order ?? 0)) - (rank.get(b.id) ?? 1e6 + (b.order ?? 0)));
 }
+
+/**
+ * Best category for a payee: rules, then the same payee's last category, then the longest
+ * known payee contained in it ("LIDL 123 BRATISLAVA" → what "Lidl" usually is).
+ */
+export function guessCategory(payee: string, txs: Transaction[], rules: { contains: string; categoryId: string }[]): string | undefined {
+  const p = normPayee(payee);
+  if (!p) return undefined;
+  let rule: { contains: string; categoryId: string } | undefined;
+  for (const r of rules) if (r.contains && p.includes(r.contains) && (!rule || r.contains.length > rule.contains.length)) rule = r;
+  if (rule) return rule.categoryId;
+  let best: { key: string; cat: string; date: string } | undefined;
+  for (const t of txs) {
+    if (!t.categoryId || !t.payee || t.transferId) continue;
+    const k = normPayee(t.payee);
+    if (k.length < 3) continue;
+    const exact = k === p;
+    const contained = !exact && (` ${p} `).includes(` ${k} `);
+    if (!exact && !contained) continue;
+    const rank = exact ? 1000 : k.length;
+    const bestRank = best ? (best.key === p ? 1000 : best.key.length) : -1;
+    if (rank > bestRank || (rank === bestRank && t.date >= best!.date)) best = { key: k, cat: t.categoryId, date: t.date };
+  }
+  return best?.cat;
+}
