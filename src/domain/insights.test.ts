@@ -26,3 +26,10 @@ test('weekday averages and savings rate', () => {
   expect(h[1]).toMatchObject({ income: 200000, spend: 150000, rate: 0.25 });
   expect(h[0]?.rate).toBeUndefined();
 });
+
+test('net worth series by month end', async () => {
+  const { netWorthSeries } = await import('./insights');
+  const { acc } = await import('./fixtures');
+  const s = netWorthSeries([acc('chk', 'checking', 1000, { openedOn: '2026-10-15' })], [tx('2026-11-03', -100)], [], '2026-12-07', 12);
+  expect(s.map((p) => [p.date, p.net])).toEqual([['2026-10-31', 1000], ['2026-11-30', 900], ['2026-12-07', 900]]);
+});

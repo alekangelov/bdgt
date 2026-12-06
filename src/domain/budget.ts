@@ -121,3 +121,36 @@ export function split503020(income: Cents): Record<'needs' | 'wants' | 'savings'
   const wants = Math.round((income * 0.3) / 100) * 100;
   return { needs, wants, savings: Math.max(0, income - needs - wants) };
 }
+
+export interface PeriodOverview {
+  available: Cents;
+  spent: Cents;
+  left: Cents;
+  projected: Cents;
+  over: number;
+  tight: number;
+  elapsed: number;
+}
+
+/** Needs + wants totals for a period, uncategorised spend included. */
+export function periodOverview(rows: CatBudget[], uncategorised: Cents): PeriodOverview {
+  const spendRows = rows.filter((r) => r.cat.group === 'needs' || r.cat.group === 'wants');
+  const t = totals(spendRows);
+  const elapsed = rows[0]?.elapsed ?? 0;
+  const spent = t.spent + uncategorised;
+  const projected = spendRows.reduce((s, r) => s + r.projected, 0) + (elapsed > 0 ? Math.round(uncategorised / elapsed) : uncategorised);
+  return { available: t.available, spent, left: t.available - spent, projected, over: rows.filter((r) => r.status === 'over').length, tight: rows.filter((r) => r.status === 'tight').length, elapsed };
+}
+
+/** Starting limits: 50/30/20 of income, spread over categories by their share, rounded to whole tens. */
+export function suggestLimits(income: Cents, cats: { id: string; group: CategoryGroupLike; share: number }[]): Record<string, Cents> {
+  const split = split503020(income);
+  const out: Record<string, Cents> = {};
+  for (const g of ['needs', 'wants', 'savings'] as const) {
+    const gc = cats.filter((c) => c.group === g && c.share > 0);
+    const sum = gc.reduce((s, c) => s + c.share, 0);
+    for (const c of gc) out[c.id] = Math.round((split[g] * c.share) / sum / 1000) * 1000;
+  }
+  return out;
+}
+type CategoryGroupLike = 'needs' | 'wants' | 'savings' | 'income';

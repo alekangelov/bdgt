@@ -126,3 +126,9 @@ export function periodLabel(p: Period): string {
   }
   return `${fmtDay(p.start)} – ${fmtDay(p.end)}`;
 }
+
+/** Last day of the month `s` is in. */
+export function monthEnd(s: ISODate): ISODate {
+  const [y, m] = s.split('-').map(Number) as [number, number];
+  return `${s.slice(0, 8)}${String(daysInMonth(y, m - 1)).padStart(2, '0')}`;
+}

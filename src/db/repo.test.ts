@@ -140,3 +140,10 @@ describe('backup', () => {
     expect(await repo.db.accounts.count()).toBe(0);
   });
 });
+
+test('running setup again keeps accounts and bills', async () => {
+  await onboard();
+  await onboard();
+  expect(await repo.db.accounts.count()).toBe(2);
+  expect(await repo.db.recurring.count()).toBe(2);
+});

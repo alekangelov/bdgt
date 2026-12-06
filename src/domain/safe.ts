@@ -25,6 +25,8 @@ export interface Safe {
   week: Cents;
   /** Total flexible money left for the period. */
   pool: Cents;
+  /** Even split from tomorrow on, if nothing else is spent today. */
+  tomorrow: Cents;
   daysLeft: number;
   spentToday: Cents;
   /** Share of the period's flexible budget already used, 0..1+. */
@@ -89,6 +91,7 @@ export function safeToSpend(i: SafeInput): Safe {
     perDay,
     week: perDay * weekDays - spentToday,
     pool,
+    tomorrow: daysLeft > 1 ? Math.floor(Math.max(0, pool) / (daysLeft - 1)) : 0,
     daysLeft,
     spentToday,
     used: flexAvailable > 0 ? flexSpent / flexAvailable : 0,

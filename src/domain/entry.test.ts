@@ -25,3 +25,28 @@ test('payee suggestions rank prefix, frequency, recency', () => {
   expect(s.map((h) => h.payee)).toEqual(['Starbucks', 'Bistro Star']);
   expect(s[0]).toMatchObject({ count: 2, lastAmount: -350, categoryId: 'coffee' });
 });
+
+test('keypad', async () => {
+  const { pressKey, keypadCents, centsToKeypad } = await import('./entry');
+  const type = (keys: string[]) => keys.reduce((t, k) => pressKey(t, k as never), '');
+  expect(type(['1', '2', '.', '5'])).toBe('12.5');
+  expect(type(['.', '5'])).toBe('0.5');
+  expect(type(['0', '0', '7'])).toBe('7');
+  expect(type(['1', '.', '2', '3', '4'])).toBe('1.23');
+  expect(type(['1', '.', '.', '2'])).toBe('1.2');
+  expect(type(['1', '2', 'back'])).toBe('1');
+  expect(keypadCents('12.5')).toBe(1250);
+  expect(keypadCents('')).toBe(0);
+  expect(centsToKeypad(-320)).toBe('3.20');
+});
+
+test('transfer category and grid order', async () => {
+  const { transferCategory, orderCategories } = await import('./entry');
+  const { cat } = await import('./fixtures');
+  const cats = [cat('food', 'needs', 0, { order: 0 }), cat('fun', 'wants', 0, { order: 1 }), cat('savings', 'savings'), cat('investing', 'savings'), cat('debt', 'savings')];
+  expect(transferCategory('savings', cats)).toBe('savings');
+  expect(transferCategory('investment', cats)).toBe('investing');
+  expect(transferCategory('loan', cats)).toBe('debt');
+  expect(transferCategory('credit', cats)).toBeUndefined();
+  expect(orderCategories(cats.slice(0, 2), ['fun']).map((c) => c.id)).toEqual(['fun', 'food']);
+});

@@ -1,6 +1,6 @@
 import { normPayee } from './ledger';
 import { Money, type Cents } from './money';
-import type { Transaction } from './types';
+import type { AccountKind, Category, Transaction } from './types';
 
 export interface Prefill {
   amount?: Cents; // positive magnitude
@@ -95,4 +95,42 @@ export function recentCategories(txs: Transaction[], limit = 50): string[] {
     if ((seen.get(t.categoryId) ?? -1) < k) seen.set(t.categoryId, k);
   }
   return [...seen.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([id]) => id);
+}
+
+export type Key = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '.' | 'back' | 'clear';
+
+/** Keypad: builds an amount string like "12.5". Max 2 decimals, max 9 integer digits, no leading zeros. */
+export function pressKey(text: string, key: Key): string {
+  if (key === 'clear') return '';
+  if (key === 'back') return text.slice(0, -1);
+  if (key === '.') return text.includes('.') ? text : (text || '0') + '.';
+  const [int = '', frac] = text.split('.');
+  if (frac !== undefined) return frac.length >= 2 ? text : text + key;
+  if (int === '0') return key;
+  if (int.length >= 9) return text;
+  return text + key;
+}
+
+/** Keypad text → cents. */
+export function keypadCents(text: string): Cents {
+  return text ? (Money.parse(text) ?? 0) : 0;
+}
+
+/** Cents → keypad text (for prefill/edit). */
+export function centsToKeypad(c: Cents): string {
+  return c ? Money.toInput(Math.abs(c)) : '';
+}
+
+/** A transfer into savings, investments or a loan counts towards that savings category. */
+export function transferCategory(dest: AccountKind | undefined, cats: Category[]): string | undefined {
+  const want = dest === 'savings' ? 'savings' : dest === 'investment' ? 'investing' : dest === 'loan' ? 'debt' : undefined;
+  if (!want) return undefined;
+  const live = cats.filter((c) => c.group === 'savings' && !c.archived);
+  return (live.find((c) => c.id === want) ?? (dest === 'loan' ? undefined : live[0]))?.id;
+}
+
+/** Category grid order: recently used first, then the rest in their own order. */
+export function orderCategories(cats: Category[], recent: string[]): Category[] {
+  const rank = new Map(recent.map((id, i) => [id, i]));
+  return [...cats].sort((a, b) => (rank.get(a.id) ?? 1e6 + (a.order ?? 0)) - (rank.get(b.id) ?? 1e6 + (b.order ?? 0)));
 }

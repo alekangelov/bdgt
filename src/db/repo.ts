@@ -263,20 +263,29 @@ export function makeRepo(db: BdgtDB) {
 
   async function completeOnboarding(i: OnboardingInput, day = today()): Promise<void> {
     await db.transaction('rw', [db.settings, db.accounts, db.categories, db.recurring], async () => {
-      const accIds: string[] = [];
-      for (const [order, a] of i.accounts.entries()) {
-        const id = uid();
-        accIds.push(id);
-        await db.accounts.put({ id, name: a.name, kind: a.kind, openingBalance: a.balance, openedOn: day, archived: false, order });
+      // Running setup again keeps existing accounts and bills.
+      const existing = (await db.accounts.toArray()).filter((a) => !a.archived);
+      let spendAcc: string | undefined;
+      if (existing.length) {
+        const s = await db.settings.get('main');
+        spendAcc = s?.defaultAccountId ?? existing.find((a) => a.kind === 'checking')?.id ?? existing[0]!.id;
+      } else {
+        const accIds: string[] = [];
+        for (const [order, a] of i.accounts.entries()) {
+          const id = uid();
+          accIds.push(id);
+          await db.accounts.put({ id, name: a.name, kind: a.kind, openingBalance: a.balance, openedOn: day, archived: false, order });
+        }
+        spendAcc = accIds[i.accounts.findIndex((a) => a.kind === 'checking')] ?? accIds[0];
       }
-      const spendAcc = accIds[i.accounts.findIndex((a) => a.kind === 'checking')] ?? accIds[0];
+      const billNames = new Set((await db.recurring.toArray()).map((r) => r.name.toLowerCase()));
       for (const c of await db.categories.toArray()) {
         const limit = i.limits[c.id];
         const { limit: _old, ...rest } = c;
         await db.categories.put(limit ? { ...rest, limit } : rest);
       }
       for (const b of i.bills) {
-        if (!spendAcc || !b.amount) continue;
+        if (!spendAcc || !b.amount || billNames.has(b.name.toLowerCase())) continue;
         const [y, m] = day.split('-').map(Number) as [number, number];
         let next = `${day.slice(0, 8)}${String(Math.min(b.day, daysInMonth(y, m - 1))).padStart(2, '0')}`;
         if (next < day) next = nextAfter(next, b.cadence, b.day);
@@ -322,7 +331,7 @@ export function makeRepo(db: BdgtDB) {
       await db.wishes.bulkPut(d.wishes);
       await db.checkins.bulkPut(d.checkins);
       await db.snapshots.bulkPut(d.snapshots);
-      await db.settings.update('main', { onboarded: true, income: d.income, startedOn: addDays(day, -120), defaultAccountId: 'demo-chk', celebrated: [] });
+      await db.settings.update('main', { onboarded: true, income: d.income, startedOn: addDays(day, -120), defaultAccountId: 'demo-chk', celebrated: undefined });
     });
   }
 

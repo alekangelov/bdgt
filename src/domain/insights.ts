@@ -1,8 +1,8 @@
-import { addDays, daysBetween, type ISODate, type Period, shiftPeriod, weekdayMon } from './dates';
-import { type CatIndex, incomeOf, inRange, savedOf, spendByCategory, spendOf } from './ledger';
+import { addDays, addMonths, daysBetween, type ISODate, monthEnd, type Period, shiftPeriod, weekdayMon } from './dates';
+import { type CatIndex, incomeOf, inRange, netWorthAt, savedOf, spendByCategory, spendOf } from './ledger';
 import type { Cents } from './money';
 import { monthlyCost, yearlyCost } from './recurring';
-import type { Recurring, Transaction } from './types';
+import type { Account, Recurring, Snapshot, Transaction } from './types';
 
 export interface Mover {
   categoryId: string;
@@ -71,5 +71,17 @@ export function summarize(txs: Transaction[], cats: CatIndex, p: Period): Period
 export function history(txs: Transaction[], cats: CatIndex, p: Period, startDay: number, n: number): PeriodSummary[] {
   const out: PeriodSummary[] = [];
   for (let i = n - 1; i >= 0; i--) out.push(summarize(txs, cats, shiftPeriod(p, -i, startDay)));
+  return out;
+}
+
+/** Net worth at each month end (and today), from the first account's opening on. */
+export function netWorthSeries(accs: Account[], txs: Transaction[], snaps: Snapshot[], today: ISODate, months = 12) {
+  const first = accs.reduce((a, x) => (x.openedOn && x.openedOn < a ? x.openedOn : a), today);
+  const out: ({ date: ISODate } & ReturnType<typeof netWorthAt>)[] = [];
+  for (let i = months - 1; i >= 0; i--) {
+    const date = i === 0 ? today : monthEnd(addMonths(today, -i));
+    if (date < first && i !== 0) continue;
+    out.push({ date, ...netWorthAt(accs, txs, snaps, date) });
+  }
   return out;
 }

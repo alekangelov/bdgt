@@ -64,3 +64,9 @@ test('fixed categories come from active bills', () => {
 test('50/30/20', () => {
   expect(split503020(250000)).toEqual({ needs: 125000, wants: 75000, savings: 50000 });
 });
+
+test('suggested limits follow 50/30/20 and shares', async () => {
+  const { suggestLimits } = await import('./budget');
+  const s = suggestLimits(200000, [{ id: 'rent', group: 'needs', share: 0.6 }, { id: 'food', group: 'needs', share: 0.4 }, { id: 'fun', group: 'wants', share: 1 }, { id: 'save', group: 'savings', share: 1 }, { id: 'sal', group: 'income', share: 0 }]);
+  expect(s).toEqual({ rent: 60000, food: 40000, fun: 60000, save: 40000 });
+});
