@@ -22,7 +22,7 @@ const DAYS_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satu
 export function Today({ m, g }: { m: Model; g: Gamify }) {
   const [afford, setAfford] = useState(false);
   const s = m.safe;
-  const fmt = (c: number) => Money.format(c, m.currency, { whole: true });
+  const fmt = (c: number) => Money.format(c, m.currency, { whole: 'auto' });
   const d = m.today;
   const eyebrow = `${DAYS_LONG[DOW_SHORT.indexOf(dowShort(d))]} ${Number(d.slice(8))} ${MONTHS_LONG[Number(d.slice(5, 7)) - 1]}`;
   const noSpendToday = m.facts.noSpend.has(d);

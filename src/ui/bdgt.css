@@ -214,3 +214,25 @@
 .imp-row.dup { opacity: 0.45; }
 .imp-row select { max-width: 42%; }
 .hscroll .chip-btn { flex: none; min-height: 36px; }
+
+/* ---------- iPhone fit: real-world numbers must never spill ---------- */
+.grid2 > *, .grid3 > *, .safe-meta > *, .score-parts > *, .stat { min-width: 0; }
+.stat .v, .safe-meta .v { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat .v { font-size: clamp(16px, 5.4vw, 22px); }
+.safe-meta .v { font-size: clamp(15px, 4.8vw, 19px); }
+.safe-num { font-size: clamp(44px, 14vw, 56px); }
+.s-num .input { width: 104px; }
+.s-unit { width: auto; min-width: 14px; }
+.tx-amt, .bud-left { flex: none; max-width: 48%; }
+/* Straight dividers: WebKit curves border-top around a border-radius. */
+.list-row, .tx, .bud { border-radius: 0; }
+
+/* Add: keypad and Save fit above the tab bar on a 6.1" phone without scrolling. */
+.screen.add-screen { gap: 10px; padding-top: calc(var(--safe-top) + 8px); }
+.add-screen .add-amount { min-height: 60px; padding-top: 0; }
+.add-screen .add-num { font-size: 48px; }
+.add-screen .cat-pick { min-height: 56px; padding: 6px 2px; gap: 4px; }
+.add-screen .key { height: 46px; }
+.add-screen .qp { min-height: 44px; padding: 5px 12px; }
+.cat-pick.more { color: var(--muted); }
+.add-screen .key.save { height: auto; }

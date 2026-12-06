@@ -66,9 +66,9 @@ function Overview({ m }: { m: Model }) {
             {last.rate !== undefined && <span className={`chip${last.rate < 0 ? ' warn' : ' solid'}`}>{Math.round(last.rate * 100)}% saved</span>}
           </div>
           <div className="grid3">
-            <Stat v={<Amount c={last.income} currency={m.currency} whole="always" />} k="In" />
-            <Stat v={<Amount c={last.spend} currency={m.currency} whole="always" />} k="Spent" />
-            <Stat v={<Amount c={last.income - last.spend} currency={m.currency} whole="always" />} k="Kept" />
+            <Stat v={<Amount c={last.income} currency={m.currency} whole="auto" />} k="In" />
+            <Stat v={<Amount c={last.spend} currency={m.currency} whole="auto" />} k="Spent" />
+            <Stat v={<Amount c={last.income - last.spend} currency={m.currency} whole="auto" />} k="Kept" />
           </div>
           {prev && prev.spend > 0 && (
             <div className="small muted" style={{ marginTop: 12 }}>
@@ -90,9 +90,9 @@ function Overview({ m }: { m: Model }) {
         </div>
         <PairBars a={hist.map((h) => h.income)} b={hist.map((h) => h.spend)} labels={hist.map((h) => monthShort(h.period.end))} label="Income versus spending per period" format={fmtAxis(m)} />
         <div className="grid3" style={{ marginTop: 12 }}>
-          <Stat v={<Amount c={cur.spend} currency={m.currency} whole="always" />} k="Spent now" />
+          <Stat v={<Amount c={cur.spend} currency={m.currency} whole="auto" />} k="Spent now" />
           <Stat v={cur.rate !== undefined ? `${Math.round(cur.rate * 100)}%` : '—'} k="Saving rate" />
-          <Stat v={<Amount c={cur.saved} currency={m.currency} whole="always" />} k="Put away" />
+          <Stat v={<Amount c={cur.saved} currency={m.currency} whole="auto" />} k="Put away" />
         </div>
       </Card>
 
@@ -106,8 +106,8 @@ function Overview({ m }: { m: Model }) {
         </div>
         {nw.length > 1 && <LineChart line={nw.map((p, i) => ({ x: i, y: p.net / 100 }))} label="Net worth by month" format={(v) => fmtAxis(m)(v * 100)} leftLabel={monthShort(nw[0]!.date)} rightLabel="Now" />}
         <div className="grid2" style={{ marginTop: 10 }}>
-          <Stat v={<Amount c={nwNow.assets} currency={m.currency} whole="always" />} k="Assets" />
-          <Stat v={<Amount c={-nwNow.debts} currency={m.currency} whole="always" />} k="Debts" />
+          <Stat v={<Amount c={nwNow.assets} currency={m.currency} whole="auto" />} k="Assets" />
+          <Stat v={<Amount c={-nwNow.debts} currency={m.currency} whole="auto" />} k="Debts" />
         </div>
         <a className="btn ghost sm" style={{ marginTop: 6, paddingLeft: 0 }} href={href('settings/accounts')}>Accounts and balances</a>
       </Card>
@@ -254,8 +254,8 @@ function RecurringTab({ m }: { m: Model }) {
     <>
       <Card>
         <div className="grid2">
-          <Stat v={<Amount c={subs.monthly} currency={m.currency} whole="always" />} k="Per month" />
-          <Stat v={<Amount c={subs.yearly} currency={m.currency} whole="always" />} k="Per year" />
+          <Stat v={<Amount c={subs.monthly} currency={m.currency} whole="auto" />} k="Per month" />
+          <Stat v={<Amount c={subs.yearly} currency={m.currency} whole="auto" />} k="Per year" />
         </div>
         {m.settings.income ? <div className="small muted" style={{ marginTop: 10 }}>{Math.round((subs.monthly / m.settings.income) * 100)}% of your monthly income is committed before you spend a cent.</div> : null}
       </Card>

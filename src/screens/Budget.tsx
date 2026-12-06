@@ -151,7 +151,7 @@ function CategoryDetail({ m, id, p }: { m: Model; id: string; p: Period }) {
   const txs = inRange(m.transactions, p.start, p.end).filter((t) => t.categoryId === id).sort((a, b) => (a.date < b.date ? 1 : -1));
   const hist = Array.from({ length: 6 }, (_, i) => shiftPeriod(p, i - 5, m.startDay));
   const vals = hist.map((q) => Math.max(0, spendByCategory(inRange(m.transactions, q.start, q.end), m.catIndex).get(id) ?? 0));
-  const fmt = (c: number) => Money.format(c, m.currency, { whole: true });
+  const fmt = (c: number) => Money.format(c, m.currency, { whole: 'auto' });
 
   return (
     <div className="screen">

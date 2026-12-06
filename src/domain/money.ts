@@ -24,8 +24,8 @@ function group(n: number): string {
 }
 
 export interface FormatOpts {
-  /** Hide cents when the value is a whole unit (or always with 'always'). */
-  whole?: boolean | 'always';
+  /** Hide cents: true = when they're .00, 'always', or 'auto' = from 1,000 up (tight spots). */
+  whole?: boolean | 'always' | 'auto';
   /** Prefix positives with "+". */
   sign?: boolean;
   /** 1.2k / 3.4M for big numbers. */
@@ -106,8 +106,9 @@ export const Money = {
     } else {
       const w = Math.floor(abs / 100);
       const f = abs % 100;
-      const hide = o.whole === 'always' || (o.whole && f === 0);
-      body = hide ? group(o.whole === 'always' ? Math.round(abs / 100) : w) : `${group(w)}.${String(f).padStart(2, '0')}`;
+      const always = o.whole === 'always' || (o.whole === 'auto' && abs >= 100_000);
+      const hide = always || (o.whole === true && f === 0) || (o.whole === 'auto' && f === 0);
+      body = hide ? group(always ? Math.round(abs / 100) : w) : `${group(w)}.${String(f).padStart(2, '0')}`;
     }
     const s = SYMBOLS[currency] ?? { sym: `${currency} `, after: false };
     const withSym = o.bare ? body : s.after ? `${body}${s.sym.replace(' ', NBSP)}` : `${s.sym.replace(' ', NBSP)}${body}`;

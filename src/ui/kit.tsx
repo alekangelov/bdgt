@@ -206,14 +206,18 @@ export const fmt1 = (v: number) => (Math.round(v * 10) / 10).toFixed(1);
 export const fmtInt = (v: number) => Math.round(v).toLocaleString('en-US');
 
 /** Amount with the currency symbol small and muted beside it. */
-export function Amount(props: { c: Cents; currency: string; sign?: boolean; whole?: boolean | 'always'; className?: string; count?: boolean }) {
+export function Amount(props: { c: Cents; currency: string; sign?: boolean; whole?: boolean | 'always' | 'auto'; className?: string; count?: boolean }) {
   const v = useCountUp(props.c, props.count ? 700 : 0);
   const c = props.count ? Math.round(v) : props.c;
-  const body = Money.format(c, props.currency, { bare: true, sign: props.sign, whole: props.whole });
+  const full = Money.format(c, props.currency, { bare: true, sign: props.sign, whole: props.whole });
+  // Sign goes before the symbol: −€3.20, +€12.
+  const sign = /^[−+]/.test(full) ? full[0] : '';
+  const body = sign ? full.slice(1) : full;
   const sym = Money.symbol(props.currency);
   const after = Money.symbolAfter(props.currency);
   return (
     <span className={`amt num${props.className ? ` ${props.className}` : ''}`}>
+      {sign}
       {!after && <span className="amt-sym">{sym}</span>}
       {body}
       {after && <span className="amt-sym">{'\u00a0'}{sym}</span>}

@@ -1,4 +1,4 @@
-import { CalendarDays, ClipboardPaste, Delete, Landmark, Wallet } from 'lucide-react';
+import { CalendarDays, ChevronUp, ClipboardPaste, Delete, Ellipsis, Landmark, Wallet } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { addDays, fmtRelDay, type ISODate } from '../domain/dates';
 import { centsToKeypad, guessCategory, type Key, keypadCents, orderCategories, parseClip, parseQuery, payeeSuggestions, type Prefill, pressKey, recentCategories, transferCategory } from '../domain/entry';
@@ -69,10 +69,12 @@ export function Add({ m }: { m: Model }) {
   const recent = useMemo(() => recentCategories(m.transactions), [m.transactions]);
   const groups = mode === 'income' ? ['income'] : ['needs', 'wants'];
   const cats = orderCategories(m.activeCats.filter((c) => groups.includes(c.group)), recent);
-  const shown = allCats ? cats : cats.slice(0, 8);
-  if (catId && !allCats && !shown.some((c) => c.id === catId)) {
+  // Collapsed: 7 categories + a "More" tile (the picked one always stays visible).
+  const fold = cats.length > 8 && !allCats;
+  const shown = fold ? cats.slice(0, 7) : cats;
+  if (catId && fold && !shown.some((c) => c.id === catId)) {
     const picked = cats.find((c) => c.id === catId);
-    if (picked) shown.splice(7, 1, picked);
+    if (picked) shown.splice(6, 1, picked);
   }
 
   // Payee → category guess (history, then rules) until the user picks one.
@@ -146,7 +148,7 @@ export function Add({ m }: { m: Model }) {
 
   const dateLabel = fmtRelDay(date, m.today);
   return (
-    <div className="screen">
+    <div className="screen add-screen">
       <Segmented
         label="Type"
         value={mode}
@@ -200,12 +202,13 @@ export function Add({ m }: { m: Model }) {
                 <span>{c.name}</span>
               </button>
             ))}
+            {cats.length > 8 && (
+              <button type="button" className="cat-pick more" onClick={() => setAllCats(!allCats)}>
+                {allCats ? <ChevronUp /> : <Ellipsis />}
+                <span>{allCats ? 'Fewer' : `${cats.length - 7} more`}</span>
+              </button>
+            )}
           </div>
-          {cats.length > 8 && (
-            <button type="button" className="btn ghost sm" onClick={() => setAllCats(!allCats)}>
-              {allCats ? 'Fewer' : `All ${cats.length} categories`}
-            </button>
-          )}
         </div>
       ) : null}
 
